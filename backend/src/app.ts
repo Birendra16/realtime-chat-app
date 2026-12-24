@@ -9,6 +9,7 @@ import { logger } from './config/logger.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { AppError } from './utils/AppError.js';
 import { sendSuccess } from './utils/sendSuccess.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 
 export const app = express();
 
@@ -34,6 +35,8 @@ app.get('/health', (_req, res) => {
     if (!isDatabaseConnected()) throw new AppError(503, 'Database is not connected');
     sendSuccess(res, 200, 'Backend and database are running');
 });
+
+app.use('/api/v1/auth', authRouter);
 
 app.use(notFound);
 app.use(errorHandler);
