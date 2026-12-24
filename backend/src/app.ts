@@ -1,0 +1,39 @@
+import { randomUUID } from 'node:crypto';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { isDatabaseConnected } from './config/database.js';
+import { env } from './config/env.js';
+import { logger } from './config/logger.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { AppError } from './utils/AppError.js';
+import { sendSuccess } from './utils/sendSuccess.js';
+
+export const app = express();
+
+app.use(
+    pinoHttp({
+        logger,
+        genReqId: () => randomUUID(),
+        serializers: {
+            req: (req: { id: string; method: string; url: string }) => ({
+                id: req.id,
+                method: req.method,
+                url: req.url,
+            }),
+            res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+        },
+    }),
+);
+app.use(helmet());
+app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/health', (_req, res) => {
+    if (!isDatabaseConnected()) throw new AppError(503, 'Database is not connected');
+    sendSuccess(res, 200, 'Backend and database are running');
+});
+
+app.use(notFound);
+app.use(errorHandler);
