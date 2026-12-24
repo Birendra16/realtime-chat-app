@@ -1,12 +1,33 @@
 import { z } from 'zod';
 
-export const nameField = z.string().trim().min(2, 'Name must be at least 2 characters').max(50);
-export const emailField = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email'));
-// bcrypt only reads the first 72 characters.
-export const passwordField = z
-    .string()
+const NAME_PATTERN = /^\p{L}[\p{L}\p{M}\p{Join_Control} '’.-]*$/u;
+const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\p{N})/su;
+
+export const textField = (label: string) =>
+    z.string({
+        error: ({ input }) => `${label} ${input === undefined ? 'is required' : 'must be text'}`,
+    });
+
+export const nameField = textField('Name')
+    .trim()
+    .min(1, { error: 'Name is required', abort: true })
+    .min(2, 'Name must be at least 2 characters')
+    .max(50, 'Name must be at most 50 characters')
+    .regex(NAME_PATTERN, "Name can only have letters, spaces, ' - and .");
+
+export const emailField = textField('Email')
+    .trim()
+    .min(1, 'Email is required')
+    .max(254, 'Email must be at most 254 characters')
+    .toLowerCase()
+    .pipe(z.email('Enter a valid email'));
+
+export const passwordField = textField('Password')
+    .min(1, { error: 'Password is required', abort: true })
     .min(8, 'Password must be at least 8 characters')
-    .max(72);
+    .regex(PASSWORD_PATTERN, 'Password must have a letter and a number')
+    .refine((password) => Buffer.byteLength(password) <= 72, 'Password is too long');
+
 const roleField = z.enum(['user', 'admin']);
 
 export const createUserSchema = z.strictObject({
