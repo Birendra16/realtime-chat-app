@@ -1,17 +1,21 @@
 import { z } from 'zod';
-
-const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email'));
+import { emailField, nameField, passwordField } from '../users/user.schema.js';
 
 export const registerSchema = z.strictObject({
-    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(50),
-    email,
-    password: z.string().min(8, 'Password must be at least 8 characters').max(72),
+    name: nameField,
+    email: emailField,
+    password: passwordField,
 });
 
 export const loginSchema = z.strictObject({
-    email,
+    email: emailField,
     password: z.string().min(1, 'Password is required'),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
+export const changePasswordSchema = z.strictObject({
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordField,
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
