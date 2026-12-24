@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailField, nameField, passwordField } from '../users/user.schema.js';
+import { emailField, nameField, passwordField, textField } from '../users/user.schema.js';
 
 export const registerSchema = z.strictObject({
     name: nameField,
@@ -9,11 +9,11 @@ export const registerSchema = z.strictObject({
 
 export const loginSchema = z.strictObject({
     email: emailField,
-    password: z.string().min(1, 'Password is required'),
+    password: textField('Password').min(1, 'Password is required'),
 });
 
 export const changePasswordSchema = z.strictObject({
-    currentPassword: z.string().min(1, 'Current password is required'),
+    currentPassword: textField('Current password').min(1, 'Current password is required'),
     newPassword: passwordField,
 });
 
