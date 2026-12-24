@@ -3,6 +3,7 @@ import { getCurrentUser } from '../../middleware/authenticate.js';
 import { parseInput } from '../../utils/parseInput.js';
 import { sendSuccess } from '../../utils/sendSuccess.js';
 import { clearAuthCookies } from '../auth/auth.cookies.js';
+import { broadcastStats } from '../stats/stats.service.js';
 import { toPublicUser } from './user.model.js';
 import {
     createUserSchema,
@@ -22,6 +23,7 @@ export async function list(req: Request, res: Response) {
 export async function create(req: Request, res: Response) {
     const input = parseInput(createUserSchema, req.body);
     const user = await userService.createUser(input);
+    void broadcastStats();
 
     sendSuccess(res, 201, 'User created successfully', toPublicUser(user));
 }
@@ -45,6 +47,7 @@ export async function remove(req: Request, res: Response) {
     const { id } = parseInput(userIdSchema, req.params);
     const currentUser = getCurrentUser(req);
     await userService.deleteUser(currentUser, id);
+    void broadcastStats();
 
     if (currentUser.id === id) clearAuthCookies(res);
     sendSuccess(res, 200, 'User deleted successfully');

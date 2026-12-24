@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { parseInput } from '../../utils/parseInput.js';
 import { sendSuccess } from '../../utils/sendSuccess.js';
+import { broadcastStats } from '../stats/stats.service.js';
 import { toPublicUser } from '../users/user.model.js';
 import { changePasswordSchema, loginSchema, registerSchema } from './auth.schema.js';
 import { changePassword, checkLogin } from './auth.service.js';
@@ -12,6 +13,7 @@ import { getCurrentUser } from '../../middleware/authenticate.js';
 export async function register(req: Request, res: Response) {
     const input = parseInput(registerSchema, req.body);
     const user = await createUser({ ...input, role: 'user' });
+    void broadcastStats();
 
     setAuthCookies(res, await createSession(user.id as string));
     sendSuccess(res, 201, 'Account created successfully', toPublicUser(user));
