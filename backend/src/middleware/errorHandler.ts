@@ -5,7 +5,7 @@ export const notFound: RequestHandler = (req) => {
     throw new AppError(404, `Route not found: ${req.method} ${req.path}`);
 };
 
-function toAppError(error: unknown): AppError {
+export function toAppError(error: unknown): AppError {
     if (error instanceof AppError) return error;
 
     if (error instanceof Error && 'status' in error) {
