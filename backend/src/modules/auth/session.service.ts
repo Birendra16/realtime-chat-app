@@ -1,5 +1,6 @@
 import { Types } from 'mongoose';
 import { logger } from '../../config/logger.js';
+import { io, sessionRoom, userRoom } from '../../socket/io.js';
 import { AppError } from '../../utils/AppError.js';
 import { Session } from './session.model.js';
 import {
@@ -31,7 +32,7 @@ export async function createSession(userId: string): Promise<Tokens> {
         expiresAt: getExpiry(),
     });
 
-    return { accessToken: signAccessToken(userId), refreshToken };
+    return { accessToken: signAccessToken(userId, sessionId.toString()), refreshToken };
 }
 
 export async function refreshSession(oldToken: unknown): Promise<Tokens> {
@@ -52,7 +53,7 @@ export async function refreshSession(oldToken: unknown): Promise<Tokens> {
             expiresAt: getExpiry(),
         },
     );
-    if (rotated) return { accessToken: signAccessToken(rotated.userId.toString()), refreshToken };
+    if (rotated) return { accessToken: signAccessToken(rotated.userId.toString(), sessionId), refreshToken };
 
     const session = await Session.findById(sessionId);
     if (!session) throw new AppError(401, 'Please log in again');
@@ -63,19 +64,26 @@ export async function refreshSession(oldToken: unknown): Promise<Tokens> {
         Date.now() - session.rotatedAt.getTime() < GRACE_PERIOD_MS;
 
     // The other tab already received the new refresh token, and tabs share cookies.
-    if (isOtherTab) return { accessToken: signAccessToken(session.userId.toString()) };
+    if (isOtherTab) return { accessToken: signAccessToken(session.userId.toString(), sessionId) };
 
     // An old token was used again, so it may be stolen. End the session for everyone.
-    await session.deleteOne();
+    await removeSession(sessionId);
     logger.warn({ userId: session.userId, sessionId }, 'Refresh token reused, session ended');
     throw new AppError(401, 'Please log in again');
 }
 
+// Ending a session also closes its live chat connections.
+async function removeSession(sessionId: string): Promise<void> {
+    await Session.deleteOne({ _id: sessionId });
+    io.in(sessionRoom(sessionId)).disconnectSockets(true);
+}
+
 export async function endSession(refreshToken: unknown): Promise<void> {
     const payload = readRefreshToken(refreshToken);
-    if (payload) await Session.deleteOne({ _id: payload.sessionId });
+    if (payload) await removeSession(payload.sessionId);
 }
 
 export async function endAllSessions(userId: string): Promise<void> {
     await Session.deleteMany({ userId });
+    io.in(userRoom(userId)).disconnectSockets(true);
 }
