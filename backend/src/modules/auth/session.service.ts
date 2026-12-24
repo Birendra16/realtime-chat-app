@@ -75,3 +75,7 @@ export async function endSession(refreshToken: unknown): Promise<void> {
     const payload = readRefreshToken(refreshToken);
     if (payload) await Session.deleteOne({ _id: payload.sessionId });
 }
+
+export async function endAllSessions(userId: string): Promise<void> {
+    await Session.deleteMany({ userId });
+}

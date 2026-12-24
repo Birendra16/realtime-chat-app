@@ -2,15 +2,16 @@ import type { Request, Response } from 'express';
 import { parseInput } from '../../utils/parseInput.js';
 import { sendSuccess } from '../../utils/sendSuccess.js';
 import { toPublicUser } from '../users/user.model.js';
-import { loginSchema, registerSchema } from './auth.schema.js';
-import { checkLogin, registerUser } from './auth.service.js';
+import { changePasswordSchema, loginSchema, registerSchema } from './auth.schema.js';
+import { changePassword, checkLogin } from './auth.service.js';
+import { createUser } from '../users/user.service.js';
 import { clearAuthCookies, readAuthCookies, setAuthCookies } from './auth.cookies.js';
 import { createSession, endSession, refreshSession } from './session.service.js';
 import { getCurrentUser } from '../../middleware/authenticate.js';
 
 export async function register(req: Request, res: Response) {
     const input = parseInput(registerSchema, req.body);
-    const user = await registerUser(input);
+    const user = await createUser({ ...input, role: 'user' });
 
     setAuthCookies(res, await createSession(user.id as string));
     sendSuccess(res, 201, 'Account created successfully', toPublicUser(user));
@@ -40,4 +41,14 @@ export async function logout(req: Request, res: Response) {
 
 export function me(req: Request, res: Response) {
     sendSuccess(res, 200, 'Current user', toPublicUser(getCurrentUser(req)));
+}
+
+export async function updatePassword(req: Request, res: Response) {
+    const input = parseInput(changePasswordSchema, req.body);
+    const userId = getCurrentUser(req).id as string;
+    await changePassword(userId, input);
+
+    // Keep this device logged in with a new session.
+    setAuthCookies(res, await createSession(userId));
+    sendSuccess(res, 200, 'Password changed successfully');
 }

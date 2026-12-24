@@ -10,6 +10,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { AppError } from './utils/AppError.js';
 import { sendSuccess } from './utils/sendSuccess.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { userRouter } from './modules/users/user.routes.js';
 import cookieParser from 'cookie-parser';
 
 export const app = express();
@@ -39,6 +40,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/users', userRouter);
 
 app.use(notFound);
 app.use(errorHandler);
