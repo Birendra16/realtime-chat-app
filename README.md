@@ -4,6 +4,8 @@ A group chat with one shared room. New messages, and people joining or leaving, 
 
 Backend: Express 5, Socket.IO, Mongoose, TypeScript. Frontend: React 19, Tailwind, TypeScript.
 
+**Live demo:** https://realtime-chat-9jyc.onrender.com (free hosting, so the first load can take about a minute)
+
 ![Three users chatting, with totals and the online list](docs/chat.png)
 
 Users manage their own account through the API. Admins also get a page to add, edit and delete users.
