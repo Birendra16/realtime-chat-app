@@ -1,0 +1,30 @@
+# Settings for hosting the live demo on https://render.com
+services:
+  - type: web
+    name: realtime-chat
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: >-
+      npm ci --include=dev --prefix frontend && npm run build --prefix frontend &&
+      npm ci --include=dev --prefix backend && npm run build --prefix backend
+    startCommand: node backend/dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false 
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: realtime-chat
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: TRUST_PROXY_HOPS
+        value: 2
