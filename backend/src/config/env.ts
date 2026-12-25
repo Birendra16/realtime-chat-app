@@ -6,6 +6,7 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 const envSchema = z.object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
     LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug', 'silent']).default('info'),
     FRONTEND_URL: z
         .url({ protocol: /^https?$/, error: 'must be a URL starting with http:// or https://' })
