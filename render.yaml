@@ -27,4 +27,4 @@ services:
           name: realtime-chat
           envVarKey: RENDER_EXTERNAL_URL
       - key: TRUST_PROXY_HOPS
-        value: 2
+        value: 3 # Cloudflare and two Render proxies, measured on the live site
