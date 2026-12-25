@@ -47,6 +47,7 @@ export function useChat(user: User) {
             try {
                 if (!(await refreshSession())) return announceSessionExpired();
             } catch {
+                // Network problem: try again below.
             }
             retryTimer = window.setTimeout(() => socket.connect(), RETRY_DELAY_MS);
         }
