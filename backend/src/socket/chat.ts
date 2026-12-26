@@ -1,8 +1,7 @@
 import { parseCookie } from 'cookie';
 import { logger } from '../config/logger.js';
 import { toAppError } from '../middleware/errorHandler.js';
-import { Session } from '../modules/auth/session.model.js';
-import { readAccessToken } from '../modules/auth/token.js';
+import { findLoggedInUser } from '../modules/auth/session.service.js';
 import { sendMessageSchema } from '../modules/messages/message.schema.js';
 import { saveMessage } from '../modules/messages/message.service.js';
 import { broadcastStats } from '../modules/stats/stats.service.js';
@@ -37,20 +36,12 @@ export function startChat(): void {
     io.use(async (socket, next) => {
         try {
             const { accessToken } = parseCookie(socket.handshake.headers.cookie ?? '');
-            const payload = readAccessToken(accessToken);
-            // A socket can stay open for hours, so also check that the session has not ended.
-            const [user, session] = payload
-                ? await Promise.all([
-                      User.findById(payload.userId),
-                      Session.exists({ _id: payload.sessionId }),
-                  ])
-                : [];
-            if (!payload || !user || !session) throw new AppError(401, 'Please log in');
+            const { user, sessionId } = await findLoggedInUser(accessToken);
 
-            socket.data = {
-                user: { id: user.id as string, name: user.name },
-                sessionId: payload.sessionId,
-            };
+            const { userId } = socket.handshake.auth;
+            if (userId && userId !== user.id) throw new AppError(409, 'Account changed');
+
+            socket.data = { user: { id: user.id as string, name: user.name }, sessionId };
             next();
         } catch (error) {
             const { statusCode, message } = toAppError(error);
@@ -81,7 +72,7 @@ export function startChat(): void {
         });
 
         socket.on('disconnect', () => {
-            removeConnection(user.id, () => io.emit('user:left', user));
+            removeConnection(user.id, (left) => io.emit('user:left', left));
         });
     });
 }

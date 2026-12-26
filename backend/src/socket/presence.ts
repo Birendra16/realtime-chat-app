@@ -25,7 +25,15 @@ export function addConnection(user: OnlineUser): boolean {
     return true;
 }
 
-export function removeConnection(userId: string, onLeft: () => void): void {
+export function renameOnlineUser(userId: string, name: string): boolean {
+    const entry = online.get(userId);
+    if (!entry || entry.user.name === name) return false;
+
+    entry.user = { id: userId, name };
+    return true;
+}
+
+export function removeConnection(userId: string, onLeft: (user: OnlineUser) => void): void {
     const entry = online.get(userId);
     if (!entry) return;
 
@@ -34,7 +42,7 @@ export function removeConnection(userId: string, onLeft: () => void): void {
 
     entry.leaveTimer = setTimeout(() => {
         online.delete(userId);
-        onLeft();
+        onLeft(entry.user);
     }, LEAVE_DELAY_MS);
 }
 

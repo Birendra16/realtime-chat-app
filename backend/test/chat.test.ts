@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { app } from '../src/app.js';
 import { endAllSessions } from '../src/modules/auth/session.service.js';
 import { Message } from '../src/modules/messages/message.model.js';
+import { getUser, updateUser } from '../src/modules/users/user.service.js';
 import { startChat } from '../src/socket/chat.js';
 import { io } from '../src/socket/io.js';
 import { createLoggedInUser } from './helpers.js';
@@ -25,10 +26,11 @@ afterEach(() => {
 
 afterAll(() => io.close());
 
-function openSocket(cookie = ''): Socket {
+function openSocket(cookie = '', userId?: string): Socket {
     const { port } = server.address() as AddressInfo;
     const client = createClient(`http://localhost:${port}`, {
         extraHeaders: { cookie },
+        auth: { userId },
         forceNew: true,
         reconnection: false,
     });
@@ -53,6 +55,17 @@ it('refuses a connection without a login', async () => {
     const error = await nextEvent(openSocket(), 'connect_error');
 
     expect(error.message).toBe('Please log in');
+});
+
+it('refuses a tab that shows a different user than the login cookie', async () => {
+    const asha = await createLoggedInUser('Asha');
+    const ravi = await createLoggedInUser('Ravi');
+
+    const error = await nextEvent(openSocket(ravi.cookie, asha.id), 'connect_error');
+    expect(error.message).toBe('Account changed');
+
+    const online = await nextEvent(openSocket(ravi.cookie, ravi.id), 'users:online');
+    expect(online).toContainEqual({ id: ravi.id, name: 'Ravi' });
 });
 
 it('saves a message and sends it to everyone with the new totals', async () => {
@@ -86,6 +99,7 @@ it('saves a repeated message only once', async () => {
 
 it.each([
     ['an empty text', { text: '   ', clientId: randomUUID() }],
+    ['only invisible characters', { text: '\u200b\u3164', clientId: randomUUID() }],
     ['a text that is too long', { text: 'a'.repeat(1001), clientId: randomUUID() }],
     ['a fake sender', { text: 'Hi', clientId: randomUUID(), senderId: 'someone-else' }],
     ['no data', undefined],
@@ -117,6 +131,20 @@ it('tells others when a user joins and leaves', async () => {
     // "Left" comes 3 seconds later, so a page refresh does not count as leaving.
     expect(left).not.toContainEqual(ravi.user);
     await vi.waitFor(() => expect(left).toContainEqual(ravi.user), 4_500);
+});
+
+it('shows a new name in the online list', async () => {
+    const asha = await joinChat('Asha');
+    const ravi = await joinChat('Ravi');
+    const online = nextEvent(ravi.client, 'users:online');
+    const updated = vi.fn();
+    asha.client.on('account:updated', updated);
+
+    const user = await getUser(asha.user.id);
+    await updateUser(user, asha.user.id, { name: 'Asha Rai' });
+
+    expect(await online).toContainEqual({ id: asha.user.id, name: 'Asha Rai' });
+    await vi.waitFor(() => expect(updated).toHaveBeenCalledOnce());
 });
 
 it('closes the connection when the session ends', async () => {
