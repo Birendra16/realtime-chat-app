@@ -70,12 +70,14 @@ export function UserDialog({ user, isSelf, onClose, onSaved }: UserDialogProps) 
                 <Field
                     required
                     label="Name"
+                    placeholder="Full name"
                     error={errors.name?.message}
                     {...register('name')}
                 />
                 <Field
                     required
                     label="Email"
+                    placeholder="name@example.com"
                     type="email"
                     error={errors.email?.message}
                     {...register('email')}
@@ -84,6 +86,7 @@ export function UserDialog({ user, isSelf, onClose, onSaved }: UserDialogProps) 
                     <Field
                         required
                         label="Password"
+                        placeholder="Create a password"
                         hint="8 or more characters, with a letter and a number"
                         type="password"
                         autoComplete="new-password"

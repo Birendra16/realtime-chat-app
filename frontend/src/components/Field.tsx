@@ -23,7 +23,7 @@ export function Field({ label, hint, error, type = 'text', ...props }: FieldProp
                     type={isPassword && isRevealed ? 'text' : type}
                     aria-invalid={Boolean(error)}
                     aria-describedby={describedBy || undefined}
-                    className={`w-full rounded-lg border border-line bg-panel px-3 py-2 aria-invalid:border-danger [&::-ms-reveal]:hidden ${isPassword ? 'pr-11' : ''}`}
+                    className={`w-full rounded-lg border border-line bg-panel px-3 py-2 placeholder:text-muted aria-invalid:border-danger [&::-ms-reveal]:hidden ${isPassword ? 'pr-11' : ''}`}
                     {...props}
                 />
                 {isPassword && (

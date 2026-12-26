@@ -34,6 +34,7 @@ export function LoginPage() {
                 <Field
                     required
                     label="Email"
+                    placeholder="name@example.com"
                     type="email"
                     autoComplete="email"
                     error={errors.email?.message}
@@ -42,6 +43,7 @@ export function LoginPage() {
                 <Field
                     required
                     label="Password"
+                    placeholder="Enter your password"
                     type="password"
                     autoComplete="current-password"
                     error={errors.password?.message}

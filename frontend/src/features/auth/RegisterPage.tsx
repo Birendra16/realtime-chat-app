@@ -35,6 +35,7 @@ export function RegisterPage() {
                 <Field
                     required
                     label="Name"
+                    placeholder="Your full name"
                     autoComplete="name"
                     error={errors.name?.message}
                     {...register('name')}
@@ -42,6 +43,7 @@ export function RegisterPage() {
                 <Field
                     required
                     label="Email"
+                    placeholder="name@example.com"
                     type="email"
                     autoComplete="email"
                     error={errors.email?.message}
@@ -50,6 +52,7 @@ export function RegisterPage() {
                 <Field
                     required
                     label="Password"
+                    placeholder="Create a password"
                     hint="8 or more characters, with a letter and a number"
                     type="password"
                     autoComplete="new-password"
