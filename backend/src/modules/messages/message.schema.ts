@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
+const VISIBLE_TEXT = /[^\s\p{Default_Ignorable_Code_Point}\p{Control}\u2800]/u;
+
 export const sendMessageSchema = z.strictObject({
-    text: z.string().trim().min(1, 'Message cannot be empty').max(1000, 'Message is too long'),
+    text: z
+        .string()
+        .trim()
+        .regex(VISIBLE_TEXT, 'Message cannot be empty')
+        .max(1000, 'Message is too long'),
     clientId: z.uuid(),
 });
 

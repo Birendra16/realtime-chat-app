@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const NAME_PATTERN = /^\p{L}[\p{L}\p{M}\p{Join_Control} '’.-]*$/u;
+const NAME_PATTERN = /^(?!.*[\u115f\u1160\u3164\uffa0])\p{L}[\p{L}\p{M}\p{Join_Control} '’.-]*$/u;
 const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\p{N})/su;
 
 export const textField = (label: string) =>

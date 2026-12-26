@@ -2,10 +2,12 @@ import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { z } from 'zod';
 import { ApiError, getErrorMessage } from './api';
 
+z.config({ jitless: true });
+
 // The backend checks the same rules in modules/users/user.schema.ts. Change both together.
 // Letters from any language, so राम and José are allowed. Nepali keyboards can
 // also add invisible characters (Join_Control) inside a word.
-const NAME_PATTERN = /^\p{L}[\p{L}\p{M}\p{Join_Control} '’.-]*$/u;
+const NAME_PATTERN = /^(?!.*[\u115f\u1160\u3164\uffa0])\p{L}[\p{L}\p{M}\p{Join_Control} '’.-]*$/u;
 const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\p{N})/su;
 
 export const nameField = z

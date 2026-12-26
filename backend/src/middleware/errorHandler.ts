@@ -11,6 +11,7 @@ export function toAppError(error: unknown): AppError {
     if (error instanceof Error && 'status' in error) {
         if (error.status === 400) return new AppError(400, 'Invalid request');
         if (error.status === 413) return new AppError(413, 'Request is too large');
+        if (error.status === 415) return new AppError(415, 'Unsupported content type');
     }
 
     return new AppError(500, 'Something went wrong');

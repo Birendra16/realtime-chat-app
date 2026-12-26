@@ -7,7 +7,7 @@ describe('name', () => {
         (name) => expect(nameField.safeParse(name).success).toBe(true),
     );
 
-    it.each(['', '   ', 'A', 'Ram123', '@@@@', '<b>x</b>', '\u200b\u200b', 'a'.repeat(51)])(
+    it.each(['', '   ', 'A', 'Ram123', '@@@@', '<b>x</b>', '\u200b\u200b', '\u3164\u3164', 'a'.repeat(51)])(
         'rejects %j',
         (name) => expect(nameField.safeParse(name).success).toBe(false),
     );
