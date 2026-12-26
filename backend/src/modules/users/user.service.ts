@@ -1,5 +1,7 @@
 import bcrypt from 'bcrypt';
 import { mongo } from 'mongoose';
+import { io, userRoom } from '../../socket/io.js';
+import { getOnlineUsers, renameOnlineUser } from '../../socket/presence.js';
 import { AppError } from '../../utils/AppError.js';
 import { endAllSessions } from '../auth/session.service.js';
 import { User, type UserDocument } from './user.model.js';
@@ -57,6 +59,9 @@ export async function updateUser(
         handleDuplicateEmail,
     );
     if (!user) throw new AppError(404, 'User not found');
+
+    if (renameOnlineUser(id, user.name)) io.emit('users:online', getOnlineUsers());
+    io.in(userRoom(id)).emit('account:updated');
     return user;
 }
 

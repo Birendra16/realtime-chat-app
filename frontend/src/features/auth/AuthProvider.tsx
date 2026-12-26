@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
-import { ApiError, SESSION_EXPIRED, api } from '../../lib/api';
+import { ACCOUNT_CHANGED, ApiError, SESSION_EXPIRED, api } from '../../lib/api';
 import type { User } from '../../lib/types';
 import { type Auth, AuthContext } from './auth-context';
 
@@ -25,8 +25,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const handleExpired = () => setUser(null);
+        const handleChanged = () => {
+            api<User>('GET', '/auth/me')
+                .then(({ data }) => setUser((current) => current && data))
+                .catch(() => {});
+        };
+
         window.addEventListener(SESSION_EXPIRED, handleExpired);
-        return () => window.removeEventListener(SESSION_EXPIRED, handleExpired);
+        window.addEventListener(ACCOUNT_CHANGED, handleChanged);
+        return () => {
+            window.removeEventListener(SESSION_EXPIRED, handleExpired);
+            window.removeEventListener(ACCOUNT_CHANGED, handleChanged);
+        };
     }, []);
 
     const auth: Auth = {

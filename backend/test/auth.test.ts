@@ -100,10 +100,21 @@ describe('refresh', () => {
     });
 });
 
+it('says when the text encoding is not supported', async () => {
+    const response = await request(app)
+        .post('/api/v1/auth/login')
+        .set('Content-Type', 'application/json; charset=unknown')
+        .send('{}');
+
+    expect(response.status).toBe(415);
+});
+
 it('logout ends the session, so a copied token stops working', async () => {
     const cookies = readCookies(await post('/register', asha));
+    expect((await getMe(cookies)).status).toBe(200);
     await post('/logout', {}, cookies);
 
+    expect((await getMe(cookies)).status).toBe(401);
     expect((await post('/refresh', {}, cookies)).status).toBe(401);
 });
 

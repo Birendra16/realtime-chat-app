@@ -5,6 +5,7 @@ export const SERVER_URL: string =
     (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
 
 export const SESSION_EXPIRED = 'session-expired';
+export const ACCOUNT_CHANGED = 'account-changed';
 
 export class ApiError extends Error {
     status: number;
@@ -56,6 +57,10 @@ export function announceSessionExpired(): void {
     window.dispatchEvent(new Event(SESSION_EXPIRED));
 }
 
+export function announceAccountChanged(): void {
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+}
+
 interface ApiResult<T, M> {
     success: boolean;
     message: string;
@@ -75,6 +80,8 @@ export async function api<T = undefined, M = undefined>(
         if (await refreshSession()) response = await send(method, path, body);
         else announceSessionExpired();
     }
+
+    if (response.status === 403) announceAccountChanged();
 
     const result = (await response.json().catch(() => null)) as ApiResult<T, M> | null;
     if (!result?.success) {

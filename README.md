@@ -92,8 +92,9 @@ Socket events:
 | `message:send` | Browser | `{ text, clientId }`, answered with the saved message or an error |
 | `message:new` | Server | The saved message |
 | `user:joined`, `user:left` | Server | `{ id, name }` |
-| `users:online` | Server | Online users, sent once after connecting |
+| `users:online` | Server | Online users, sent after connecting and when a name changes |
 | `stats:update` | Server | `{ totalMessages, totalUsers }` |
+| `account:updated` | Server | No data. Your name, email or role changed, so load `/auth/me` again |
 
 ## Choices worth explaining
 

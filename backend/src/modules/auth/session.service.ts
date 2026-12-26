@@ -2,10 +2,12 @@ import { Types } from 'mongoose';
 import { logger } from '../../config/logger.js';
 import { io, sessionRoom, userRoom } from '../../socket/io.js';
 import { AppError } from '../../utils/AppError.js';
+import { User } from '../users/user.model.js';
 import { Session } from './session.model.js';
 import {
     REFRESH_TOKEN_SECONDS,
     hashToken,
+    readAccessToken,
     readRefreshToken,
     signAccessToken,
     signRefreshToken,
@@ -33,6 +35,20 @@ export async function createSession(userId: string): Promise<Tokens> {
     });
 
     return { accessToken: signAccessToken(userId, sessionId.toString()), refreshToken };
+}
+
+export async function findLoggedInUser(accessToken: unknown) {
+    const payload = readAccessToken(accessToken);
+    if (!payload) throw new AppError(401, 'Please log in');
+
+    const { userId, sessionId } = payload;
+    const [user, session] = await Promise.all([
+        User.findById(userId),
+        Session.exists({ _id: sessionId }),
+    ]);
+    if (!user || !session) throw new AppError(401, 'Please log in');
+
+    return { user, sessionId };
 }
 
 export async function refreshSession(oldToken: unknown): Promise<Tokens> {

@@ -2,14 +2,15 @@ import { type KeyboardEvent, useState } from 'react';
 import { Button } from '../../components/Button';
 
 const MAX_LENGTH = 1000;
+const VISIBLE_TEXT = /[^\s\p{Default_Ignorable_Code_Point}\p{Control}\u2800]/u;
 
 export function MessageInput({ onSend }: { onSend: (text: string) => void }) {
     const [text, setText] = useState('');
-    const message = text.trim();
+    const canSend = VISIBLE_TEXT.test(text);
 
     function send() {
-        if (!message) return;
-        onSend(message);
+        if (!canSend) return;
+        onSend(text.trim());
         setText('');
     }
 
@@ -36,9 +37,9 @@ export function MessageInput({ onSend }: { onSend: (text: string) => void }) {
                     value={text}
                     onChange={(event) => setText(event.target.value)}
                     onKeyDown={handleKeyDown}
-                    className="field-sizing-content max-h-40 min-h-10 flex-1 resize-none rounded-lg border border-line bg-page px-3 py-2"
+                    className="field-sizing-content max-h-40 min-h-10 flex-1 resize-none rounded-lg border border-line bg-page px-3 py-2 placeholder:text-muted"
                 />
-                <Button type="submit" disabled={!message} className="h-10">
+                <Button type="submit" disabled={!canSend} className="h-10">
                     Send
                 </Button>
             </div>
