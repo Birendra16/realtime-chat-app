@@ -10,6 +10,8 @@ interface MessageListProps {
     ref: Ref<HTMLDivElement>;
     items: ChatItem[];
     userId: string;
+    isLoading: boolean;
+    isEmpty: boolean;
     hasOlder: boolean;
     isLoadingOlder: boolean;
     onLoadOlder: () => void;
@@ -60,9 +62,12 @@ export function MessageList(props: MessageListProps) {
             <div
                 ref={ref}
                 onScroll={handleScroll}
+                role="log"
+                aria-label="Messages"
+                tabIndex={0}
                 className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-4 pb-4"
             >
-                <div role="log" aria-label="Messages" className="mx-auto mb-auto w-full max-w-3xl">
+                <div className="mx-auto mb-auto w-full max-w-3xl">
                     {hasOlder && (
                         <div className="pt-4 text-center [overflow-anchor:none]">
                             <Button look="plain" disabled={isLoadingOlder} onClick={onLoadOlder}>
@@ -70,7 +75,10 @@ export function MessageList(props: MessageListProps) {
                             </Button>
                         </div>
                     )}
-                    {items.length === 0 && (
+                    {props.isLoading && (
+                        <p className="py-12 text-center text-muted">Loading messages…</p>
+                    )}
+                    {props.isEmpty && (
                         <p className="py-12 text-center text-muted">
                             No messages yet. Say hello to start the chat.
                         </p>

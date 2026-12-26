@@ -23,7 +23,9 @@ export function MessageBubble(props: MessageBubbleProps) {
             )}
             <div className={`flex min-w-0 flex-1 flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
                 {isGroupStart && !isOwn && (
-                    <span className="mb-1 text-sm font-semibold">{sender.name}</span>
+                    <span className="mb-1 max-w-full truncate text-sm font-semibold">
+                        {sender.name}
+                    </span>
                 )}
                 <p
                     className={`max-w-[85%] rounded-xl px-3 py-1.5 wrap-anywhere whitespace-pre-wrap ${isOwn ? 'bg-accent text-accent-ink' : 'border border-line bg-panel'

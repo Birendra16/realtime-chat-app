@@ -8,7 +8,7 @@ import { useChat } from './useChat';
 
 export function ChatPage() {
     const { user } = useAuth();
-    return user && <ChatRoom user={user} />;
+    return user && <ChatRoom key={user.id} user={user} />;
 }
 
 function ChatRoom({ user }: { user: User }) {
@@ -41,6 +41,7 @@ function ChatRoom({ user }: { user: User }) {
                 <ChatDetails stats={chat.stats} online={chat.online} userId={user.id} />
             </aside>
             <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <h1 className="sr-only max-md:hidden">Group chat</h1>
                 {!chat.isConnected && (
                     <p role="status" className="bg-panel py-1 text-center text-sm font-semibold text-danger">
                         Connecting…
@@ -48,13 +49,22 @@ function ChatRoom({ user }: { user: User }) {
                 )}
                 {chat.error && (
                     <p role="alert" className="px-4 py-2 text-center text-sm text-danger">
-                        {chat.error}
+                        {chat.error.text}{' '}
+                        <button
+                            type="button"
+                            className="font-semibold underline"
+                            onClick={chat.error.retry}
+                        >
+                            Try again
+                        </button>
                     </p>
                 )}
                 <MessageList
                     ref={listRef}
                     items={chat.items}
                     userId={user.id}
+                    isLoading={chat.isLoading}
+                    isEmpty={chat.isEmpty}
                     hasOlder={chat.hasOlder}
                     isLoadingOlder={chat.isLoadingOlder}
                     onLoadOlder={chat.loadOlder}

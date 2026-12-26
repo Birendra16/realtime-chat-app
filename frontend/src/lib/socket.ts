@@ -12,6 +12,7 @@ interface ServerEvents {
     'user:left': (user: OnlineUser) => void;
     'users:online': (users: OnlineUser[]) => void;
     'stats:update': (stats: Stats) => void;
+    'account:updated': () => void;
 }
 
 interface ClientEvents {
